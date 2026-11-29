@@ -20,11 +20,8 @@ jobs:
         with:
           gradle-version: "8.9"
 
+      # Bez kluczy API: APK jest publicznym artefaktem, a klucze wpisuje się w aplikacji.
       - name: Build debug APK
-        env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          TAVUS_API_KEY: ${{ secrets.TAVUS_API_KEY }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: gradle assembleDebug --no-daemon
 
       - uses: actions/upload-artifact@v4
