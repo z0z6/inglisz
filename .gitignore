@@ -1,0 +1,6 @@
+# Lokalne klucze i ustawienia – nigdy w repozytorium
+local.properties
+*.jks
+*.keystore
+.gradle/
+build/

@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -14,13 +16,18 @@ android {
         targetSdk = 34
         versionCode = 1
         versionName = "1.0"
-        // Klucz z GitHub Secrets (zmienna środowiskowa w Actions). Może być pusty – wtedy wpisujesz go w aplikacji.
-        val key = System.getenv("ANTHROPIC_API_KEY") ?: ""
-        buildConfigField("String", "ANTHROPIC_API_KEY", "\"$key\"")
-        val gemini = System.getenv("GEMINI_API_KEY") ?: ""
-        buildConfigField("String", "GEMINI_API_KEY", "\"$gemini\"")
-        val tavus = System.getenv("TAVUS_API_KEY") ?: ""
-        buildConfigField("String", "TAVUS_API_KEY", "\"$tavus\"")
+        // Klucze API NIE trafiają do APK budowanego w GitHub Actions: każdy, kto pobierze APK,
+        // mógłby je z niego wyciągnąć. Klucze wpisujesz w aplikacji (Ustawienia).
+        // Wyjątek: własny build na swoim komputerze – klucze z niecommitowanego pliku local.properties.
+        val localProps = Properties().apply {
+            val f = rootProject.file("local.properties")
+            if (f.exists()) f.inputStream().use { load(it) }
+        }
+        fun localKey(name: String): String =
+            if (System.getenv("CI") != null) "" else (localProps.getProperty(name) ?: "").replace("\"", "")
+        buildConfigField("String", "ANTHROPIC_API_KEY", "\"${localKey("ANTHROPIC_API_KEY")}\"")
+        buildConfigField("String", "GEMINI_API_KEY", "\"${localKey("GEMINI_API_KEY")}\"")
+        buildConfigField("String", "TAVUS_API_KEY", "\"${localKey("TAVUS_API_KEY")}\"")
     }
 
     buildFeatures {
